@@ -1,0 +1,20 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Changed
+
+- README documents broker adapters in `go-kafka/mqadapter`, `go-rabbitmq/mqadapter`, and `go-nsq/mqadapter`.
+
+## [0.1.0] - 2026-11-30
+
+### Added
+
+- Initial release: `Message`, `Header`, `Producer`, `Consumer`, `Handler`.
+- Middleware `Recover` and `Chain`.
+- Well-known header constants for TraceID, RequestID, and Locale.
