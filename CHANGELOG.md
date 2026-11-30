@@ -7,14 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-
-- README documents broker adapters in `go-kafka/mqadapter`, `go-rabbitmq/mqadapter`, and `go-nsq/mqadapter`.
-
 ## [0.1.0] - 2026-11-30
 
 ### Added
 
 - Initial release: `Message`, `Header`, `Producer`, `Consumer`, `Handler`.
 - Middleware `Recover` and `Chain`.
-- Well-known header constants for TraceID, RequestID, and Locale.
+- Well-known header constants for TraceID, RequestID, and Locale (`HeaderLocale` / `X-Locale` for consumer-side localization).
+
+### Changed
+
+- README documents broker adapters in `go-kafka/mqadapter`, `go-rabbitmq/mqadapter`, and `go-nsq/mqadapter`.
+

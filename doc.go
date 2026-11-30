@@ -9,4 +9,7 @@
 //   - Consumer.Run blocks until ctx is cancelled or an unrecoverable error occurs;
 //     never auto-start inside New* or init.
 //   - Concurrent Publish safety is defined by each concrete Producer implementation.
+//
+// Locale: set Message.Headers[HeaderLocale] ("X-Locale") when publishing so
+// consumers can localize templates/errors without guessing the caller's language.
 package mq
