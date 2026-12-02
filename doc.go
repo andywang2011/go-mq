@@ -10,6 +10,10 @@
 //     never auto-start inside New* or init.
 //   - Concurrent Publish safety is defined by each concrete Producer implementation.
 //
+// Scope: go-mq is an optional facade. Applications that need partitions, delayed
+// publish, dead-letter routing or exchanges should use the native go-kafka,
+// go-nsq or go-rabbitmq APIs; the adapters expose only the Message fields below.
+//
 // Locale: set Message.Headers[HeaderLocale] ("X-Locale") when publishing so
 // consumers can localize templates/errors without guessing the caller's language.
 package mq

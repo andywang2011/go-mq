@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documented
+
+- S-085: README and `doc.go` state that go-mq is an optional facade, list what each adapter drops
+  or rejects, and note that the demo apps use the native broker APIs.
+
 ### Added
 
 - S-078: `Message.SchemaVersion` and `HeaderSchemaVersion`. Adapters do not propagate them yet.
