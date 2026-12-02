@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- S-078: `Message.SchemaVersion` and `HeaderSchemaVersion`. Adapters do not propagate them yet.
+
 ### Fixed
 
 - S-077: `Chain(nil, ...)` no longer returns a nil handler; it returns a handler that fails every
