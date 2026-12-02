@@ -53,6 +53,20 @@ expose everything:
 
 go-mq is not a merger of the three broker libraries and is not planned to replace them.
 
+## Delivery semantics
+
+go-mq makes **no exactly-once promise**, and the adapters do not give one consistently:
+
+- Kafka: at-least-once on the normal path, but without a DLQ a failed message's offset is still
+  committed (so it is effectively at-most-once for that message). Partition order holds only with
+  `Key` (hash partitioner).
+- RabbitMQ: `Publish` can return success before the broker confirms it; a failed Ack causes redelivery.
+  Classic-queue redelivery limits do not work reliably (use quorum queues).
+- NSQ: at-least-once within `MaxAttempts`; after that the message is dropped (finished).
+
+**Consumers must be idempotent.** Use a business key (order id, event id) and deduplicate in your
+own storage. go-mq does not provide an idempotency helper.
+
 Broker adapters live outside this module:
 
 - `github.com/andywang2011/go-kafka/mqadapter`

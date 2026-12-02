@@ -10,6 +10,9 @@
 //     never auto-start inside New* or init.
 //   - Concurrent Publish safety is defined by each concrete Producer implementation.
 //
+// Delivery: go-mq does not promise exactly-once. Consumers must be idempotent; see
+// the README "Delivery semantics" section for what each adapter actually does.
+//
 // Scope: go-mq is an optional facade. Applications that need partitions, delayed
 // publish, dead-letter routing or exchanges should use the native go-kafka,
 // go-nsq or go-rabbitmq APIs; the adapters expose only the Message fields below.

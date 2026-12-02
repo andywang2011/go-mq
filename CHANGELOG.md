@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Documented
 
-- S-085: README and `doc.go` state that go-mq is an optional facade, list what each adapter drops
+- S-085: README and `doc.go` document delivery semantics (no exactly-once; consumers must be
+  idempotent) and state that go-mq is an optional facade, list what each adapter drops
   or rejects, and note that the demo apps use the native broker APIs.
 
 ### Added
