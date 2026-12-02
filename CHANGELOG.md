@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- S-077: `Chain(nil, ...)` no longer returns a nil handler; it returns a handler that fails every
+  message with the new `ErrNilHandler`, so a nil handler can never be treated as success.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added
