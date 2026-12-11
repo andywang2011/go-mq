@@ -11,9 +11,8 @@ const (
 	// from the request locale (for example locale.FromContext); consumers read it
 	// before building user-visible content.
 	HeaderLocale = "X-Locale"
-	// HeaderSchemaVersion is the header key reserved for carrying Message.SchemaVersion
-	// on brokers that preserve headers. The broker adapters do not map it yet;
-	// producers and consumers must copy it themselves.
+	// HeaderSchemaVersion is the header carrying Message.SchemaVersion. The Kafka and
+	// RabbitMQ adapters map it in both directions; NSQ has no headers.
 	HeaderSchemaVersion = "X-Schema-Version"
 )
 
@@ -35,6 +34,7 @@ type Message struct {
 	Headers Header
 	// SchemaVersion is the payload schema version. Zero means unversioned (legacy).
 	// Consumers should reject versions they do not understand instead of guessing.
-	// Adapters do not propagate it yet; see HeaderSchemaVersion.
+	// The Kafka and RabbitMQ adapters carry it as HeaderSchemaVersion; the NSQ adapter
+	// refuses to publish a versioned message.
 	SchemaVersion int
 }

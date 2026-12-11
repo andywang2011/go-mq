@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Adapters now propagate `Message.SchemaVersion` (Kafka, RabbitMQ) or refuse it (NSQ). Release `go-mq` before the adapter modules.
+
 ### Security
 
 - Minimum Go version is now 1.27.4 (GO-2026-6859, `net/http` `MaxBytesReader` crash).
