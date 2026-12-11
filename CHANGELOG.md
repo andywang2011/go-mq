@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+
+- Adapters now propagate `Message.SchemaVersion` (Kafka, RabbitMQ) or refuse it (NSQ). Release `go-mq` before the adapter modules.
+
+### Security
+
+- Minimum Go version is now 1.27.4 (GO-2026-6859, `net/http` `MaxBytesReader` crash).
+
+### Documented
+
+- S-085: README and `doc.go` document delivery semantics (no exactly-once; consumers must be
+  idempotent) and state that go-mq is an optional facade, list what each adapter drops
+  or rejects, and note that the demo apps use the native broker APIs.
+
+### Added
+
+- S-078: `Message.SchemaVersion` and `HeaderSchemaVersion`.
+
+### Fixed
+
+- S-077: `Chain(nil, ...)` no longer returns a nil handler; it returns a handler that fails every
+  message with the new `ErrNilHandler`, so a nil handler can never be treated as success.
+
 ## [0.1.0] - 2026-11-30
 
 ### Added

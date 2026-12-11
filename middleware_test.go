@@ -63,7 +63,14 @@ func TestChainOrder(t *testing.T) {
 }
 
 func TestChainNilHandler(t *testing.T) {
-	if mq.Chain(nil, mq.Recover) != nil {
-		t.Fatal("expected nil")
+	h := mq.Chain(nil, mq.Recover)
+	if h == nil {
+		t.Fatal("Chain(nil) must return a non-nil handler that fails")
+	}
+	if err := h(context.Background(), mq.Message{}); !errors.Is(err, mq.ErrNilHandler) {
+		t.Fatalf("want ErrNilHandler, got %v", err)
+	}
+	if err := mq.Chain(nil)(context.Background(), mq.Message{}); !errors.Is(err, mq.ErrNilHandler) {
+		t.Fatalf("Chain(nil) without middleware: want ErrNilHandler, got %v", err)
 	}
 }
