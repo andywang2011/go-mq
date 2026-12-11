@@ -5,7 +5,7 @@ Broker-agnostic message queue interfaces and handler middleware for Go.
 ## Install
 
 ```bash
-go get github.com/andywang2011/go-mq@v0.1.0
+go get github.com/andywang2011/go-mq@latest
 ```
 
 ## Quick start
