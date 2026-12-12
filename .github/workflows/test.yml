@@ -20,8 +20,8 @@ jobs:
       matrix:
         module: [".", "kafka", "nsq", "rabbitmq"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version-file: ${{ matrix.module }}/go.mod
       # Nested modules are tested against the root module of this checkout, not
@@ -35,7 +35,7 @@ jobs:
         working-directory: ${{ matrix.module }}
         run: go test -race -count=1 -cover ./...
       - name: staticcheck
-        uses: dominikh/staticcheck-action@v1.3.1
+        uses: dominikh/staticcheck-action@v1.4.1
         with:
           version: "latest"
           install-go: false
@@ -53,7 +53,7 @@ jobs:
   docs:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Docs - no Han characters
         run: python3 scripts/check_no_han.py
       - name: README headings
