@@ -1,0 +1,13 @@
+---
+description: go-mq 仓库修改约定（mq 接口 + kafka/nsq/rabbitmq 嵌套驱动 module）
+globs:
+  - "go-mq/**/*"
+---
+
+# go-mq
+
+事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 [docs/GO_LIBS.md](../../../docs/GO_LIBS.md)。
+
+- 一个仓库四个 module：根（接口）+ kafka / nsq / rabbitmq；根不 import 驱动，驱动互不依赖。
+- 约束：Config 注入、无 viper/env/Fatal/单例、TLS 优先、ctx 贯穿；禁在 init/New 自动 Start。
+- 重试/DLQ/重新投递语义 = 行为契约，改动走 CHANGELOG + major + 提醒打 tag。

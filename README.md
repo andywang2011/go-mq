@@ -31,7 +31,7 @@ fmt.Println(err == nil)
 go test -run Example ./...
 ```
 
-## Scope: an optional facade
+### Scope: an optional facade
 
 `go-mq` is an **optional** facade, not the required way to talk to a broker. The demo apps
 (`demo-script`, `demo-app-api`, `demo-admin-api`, ...) use the native `go-kafka`, `go-nsq` and
@@ -53,7 +53,7 @@ expose everything:
 
 go-mq is not a merger of the three broker libraries and is not planned to replace them.
 
-## Delivery semantics
+### Delivery semantics
 
 go-mq makes **no exactly-once promise**, and the adapters do not give one consistently:
 
@@ -67,11 +67,19 @@ go-mq makes **no exactly-once promise**, and the adapters do not give one consis
 **Consumers must be idempotent.** Use a business key (order id, event id) and deduplicate in your
 own storage. go-mq does not provide an idempotency helper.
 
-Broker adapters live outside this module:
+Broker drivers live in nested Go modules of this repository, each with its own `go.mod`, so the
+root module `github.com/andywang2011/go-mq` has no broker SDK in its dependency graph. Install only
+the one you use:
 
-- `github.com/andywang2011/go-kafka/mqadapter`
-- `github.com/andywang2011/go-rabbitmq/mqadapter`
-- `github.com/andywang2011/go-nsq/mqadapter`
+- `github.com/andywang2011/go-mq/kafka` (IBM Sarama): native API, plus the adapter below
+- `github.com/andywang2011/go-mq/rabbitmq` (amqp091-go)
+- `github.com/andywang2011/go-mq/nsq` (nsqio/go-nsq)
+
+Adapters that satisfy `mq.Producer` / `mq.Consumer`:
+
+- `github.com/andywang2011/go-mq/kafka/mqadapter`
+- `github.com/andywang2011/go-mq/rabbitmq/mqadapter`
+- `github.com/andywang2011/go-mq/nsq/mqadapter`
 
 Each wraps the broker SDK behind `mq.Producer` / `mq.Consumer` and applies `mq.Recover` on consume handlers.
 

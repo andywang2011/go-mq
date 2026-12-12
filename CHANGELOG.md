@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
+### Changed (BREAKING)
+
+- The repository now hosts the broker drivers as nested Go modules, merged from the former go-kafka, go-nsq and go-rabbitmq repositories (now deprecated): `github.com/andywang2011/go-mq/kafka`, `.../nsq`, `.../rabbitmq`, each with its `mqadapter` subpackage. The root module still has no broker SDK in its dependency graph.
+- Import path migration: `github.com/andywang2011/go-kafka[/mqadapter]` becomes `github.com/andywang2011/go-mq/kafka[/mqadapter]`; likewise `go-nsq` becomes `go-mq/nsq` and `go-rabbitmq` becomes `go-mq/rabbitmq`. APIs are unchanged.
+- Nested example modules and `cover.out` files were dropped; `example_test.go` covers the examples.
+
+### Added
+
+- CI matrix over the four modules (vet, race tests, staticcheck, blocking govulncheck) and the README headings check.
+
 ## [0.2.0] - 2026-12-11
 
 ### Documentation
