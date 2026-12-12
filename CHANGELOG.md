@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- Security: `kafka` module upgrades `golang.org/x/net` to v0.64.0 (and `x/crypto`, `x/sys`, `x/text`) to pick up the `idna.Profile.ToASCII` fix.
+
 ## [0.3.0] - 2026-12-12
 
 ### Changed (BREAKING)
