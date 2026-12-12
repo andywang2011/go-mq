@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-12
+
 ### Changed
 
 - The `go` directive is now 1.27.5 (fixes GO-2026-7038 and GO-2026-7052 in the standard library).

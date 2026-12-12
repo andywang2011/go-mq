@@ -1,5 +1,5 @@
-github.com/andywang2011/go-mq v0.3.0 h1:Y1BH3NelN0BwzZh9yDV2XKzb0nArQ4Cy72vrlNY7z1c=
-github.com/andywang2011/go-mq v0.3.0/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
+github.com/andywang2011/go-mq v0.3.1 h1:URWH67EroVXMGp4ABqOQm/9fOoi/NWmIic1IgxDj0w0=
+github.com/andywang2011/go-mq v0.3.1/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
 github.com/golang/snappy v0.0.1/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=
 github.com/golang/snappy v1.0.0 h1:Oy607GVXHs7RtbggtPBnr2RmDArIsAefDwvrdWvRhGs=
 github.com/golang/snappy v1.0.0/go.mod h1:/XxbfmMg8lxefKM7IXC3fBNl/7bRcc72aCRzEWrmP2Q=

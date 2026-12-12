@@ -1,7 +1,7 @@
 github.com/IBM/sarama v1.61.1 h1:I59MWPHQUWqJNdRpsDUcbeCriog8SxjQaPfHNWxidEg=
 github.com/IBM/sarama v1.61.1/go.mod h1:dITlGHIiCQL/maGtBfDHNMDvyWgC9Ww//8pmlsU3RUs=
-github.com/andywang2011/go-mq v0.3.0 h1:Y1BH3NelN0BwzZh9yDV2XKzb0nArQ4Cy72vrlNY7z1c=
-github.com/andywang2011/go-mq v0.3.0/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
+github.com/andywang2011/go-mq v0.3.1 h1:URWH67EroVXMGp4ABqOQm/9fOoi/NWmIic1IgxDj0w0=
+github.com/andywang2011/go-mq v0.3.1/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
 github.com/davecgh/go-spew v1.1.0/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.1/go.mod h1:J7Y8YcW2NihsgmVo/mv3lAwl/skON4iLHjSsI+c5H38=
 github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc h1:U9qPSI2PIWSS1VwoXQT9A3Wy9MM3WgvqSxFWenqJduM=
