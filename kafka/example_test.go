@@ -2,6 +2,7 @@ package kafka_test
 
 import (
 	"context"
+
 	"github.com/IBM/sarama"
 
 	"github.com/andywang2011/go-mq/kafka"

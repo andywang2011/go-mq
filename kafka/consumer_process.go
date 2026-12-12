@@ -23,7 +23,7 @@ func (c *Consumer) processMessageMark(ctx context.Context, mark func(), msg *sar
 	var lastErr error
 	for {
 		if ctx.Err() != nil {
-			return nil
+			return nil //nolint:nilerr // the claim is ending: leave the message uncommitted for redelivery
 		}
 		err := c.handler.HandleMessage(ctx, msg)
 		if err == nil {
@@ -37,7 +37,7 @@ func (c *Consumer) processMessageMark(ctx context.Context, mark func(), msg *sar
 		if ctx.Err() != nil {
 			// The claim is ending, which may be why the handler failed: leave the
 			// message uncommitted instead of treating it as poison.
-			return nil
+			return nil //nolint:nilerr // intentional, see the comment above
 		}
 		retries++
 		if retries > c.config.MaxRetries {
@@ -66,7 +66,7 @@ func (c *Consumer) processMessageMark(ctx context.Context, mark func(), msg *sar
 			return nil
 		}
 		if sleepCtx(ctx, jitter(c.config.RetryDelay)) != nil {
-			return nil
+			return nil //nolint:nilerr // ctx ended while waiting: leave the message uncommitted
 		}
 	}
 }

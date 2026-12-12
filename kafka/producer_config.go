@@ -48,7 +48,7 @@ func (pc *ProducerConfig) Validate() error {
 		pc.Compression = CompressionNone
 	}
 	if _, err := parseCompression(pc.Compression); err != nil {
-		return fmt.Errorf("%w: %v", ErrInvalidConfig, err)
+		return fmt.Errorf("%w: %w", ErrInvalidConfig, err)
 	}
 	if pc.ChannelBufferSize <= 0 {
 		pc.ChannelBufferSize = 1024

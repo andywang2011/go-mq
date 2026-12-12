@@ -66,5 +66,5 @@ func jitter(d time.Duration) time.Duration {
 	if d <= 0 {
 		return 0
 	}
-	return d + rand.N(d/5+1)
+	return d + rand.N(d/5+1) //nolint:gosec // G404: jitter needs no cryptographic randomness
 }

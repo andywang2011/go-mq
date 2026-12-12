@@ -2,8 +2,9 @@ package kafka
 
 import (
 	"errors"
-	"github.com/IBM/sarama"
 	"testing"
+
+	"github.com/IBM/sarama"
 )
 
 // S-075: SASL PLAIN must not be allowed without TLS, nor with empty credentials.
@@ -20,7 +21,7 @@ func TestConfig_Validate_saslEmptyCredentialsRejected(t *testing.T) {
 		"empty password": {Brokers: []string{"b:9092"}, SASLEnable: true, TLSEnable: true, SASLUser: "u"},
 		"both empty":     {Brokers: []string{"b:9092"}, SASLEnable: true, TLSEnable: true},
 	} {
-		cfg := cfg
+
 		if err := cfg.Validate(); !errors.Is(err, ErrInvalidConfig) {
 			t.Errorf("%s: want ErrInvalidConfig, got %v", name, err)
 		}

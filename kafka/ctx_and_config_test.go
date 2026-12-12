@@ -91,7 +91,7 @@ func TestSleepCtx(t *testing.T) {
 		t.Fatal(err)
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if ctxOrBackground(nil) == nil {
+	if ctxOrBackground(nil) == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("nil ctx must become Background")
 	}
 }
@@ -184,7 +184,7 @@ func TestNewSyncProducer_wrapperAndClose(t *testing.T) {
 		t.Fatal(err)
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if _, _, err := (&syncProducer{}).SendMessage(nil, &sarama.ProducerMessage{}); !errors.Is(err, ErrProducerClosed) {
+	if _, _, err := (&syncProducer{}).SendMessage(nil, &sarama.ProducerMessage{}); !errors.Is(err, ErrProducerClosed) { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal(err)
 	}
 }
@@ -194,7 +194,7 @@ func TestNewSyncProducer_errorsAndCancel(t *testing.T) {
 	defer func() { newSaramaSyncProducer = old }()
 	newSaramaSyncProducer = func([]string, *sarama.Config) (sarama.SyncProducer, error) { return nil, errors.New("dial") }
 	//lint:ignore SA1012 intentional nil context in test
-	if _, err := NewSyncProducer(nil, Config{Brokers: []string{"b:9092"}}, ProducerConfigDefault()); err == nil {
+	if _, err := NewSyncProducer(nil, Config{Brokers: []string{"b:9092"}}, ProducerConfigDefault()); err == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("expected error")
 	}
 	ctx, cancel := context.WithCancel(context.Background())
@@ -425,7 +425,7 @@ func TestNewConsumerWithDLQ_ctxCancelStopsBootstrapRetry(t *testing.T) {
 	}
 	// nil ctx tolerated.
 	//lint:ignore SA1012 intentional nil context in test
-	if _, err := NewConsumer(nil, Config{Brokers: []string{"b:9092"}},
+	if _, err := NewConsumer(nil, Config{Brokers: []string{"b:9092"}}, //nolint:staticcheck // SA1012: intentional nil context in test
 		ConsumerConfig{GroupID: "g", Topics: []string{"t"}}, fakeHandler{}); err == nil {
 		t.Fatal("expected bootstrap error")
 	}

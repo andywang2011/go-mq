@@ -125,7 +125,7 @@ func NewProducerWithRetry(ctx context.Context, cfg Config) (Producer, error) {
 // ctx ending first gives ctx.Err() (the outcome is then unknown; retrying may
 // duplicate the message). With Config.DisablePublisherConfirms it returns once
 // the frame is written (at-most-once).
-func (p *producer) Publish(ctx context.Context, exchange, routingKey string, body []byte, opts ...PublishOption) error {
+func (p *producer) Publish(ctx context.Context, exchange, routingKey string, body []byte, opts ...PublishOption) error { //nolint:contextcheck // a nil ctx from legacy callers is tolerated and replaced by Background
 	if p == nil || p.channel == nil {
 		return ErrNotInitialized
 	}

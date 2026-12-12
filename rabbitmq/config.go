@@ -178,7 +178,7 @@ func isGuestCredential(user, pass string) bool {
 func validateURL(raw string, allowInsecure bool) error {
 	u, err := url.Parse(raw)
 	if err != nil {
-		return fmt.Errorf("%w: parse url: %v", ErrInvalidConfig, err)
+		return fmt.Errorf("%w: parse url: %w", ErrInvalidConfig, err)
 	}
 	scheme := strings.ToLower(u.Scheme)
 	if scheme != "amqp" && scheme != "amqps" {

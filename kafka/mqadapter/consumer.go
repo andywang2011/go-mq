@@ -1,3 +1,4 @@
+// Package mqadapter adapts the native Kafka producer and consumer to the go-mq interfaces.
 package mqadapter
 
 import (

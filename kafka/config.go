@@ -59,7 +59,7 @@ func (c *Config) Validate() error {
 	}
 	if c.KafkaVersion != "" {
 		if _, err := sarama.ParseKafkaVersion(c.KafkaVersion); err != nil {
-			return fmt.Errorf("%w: invalid KafkaVersion: %v", ErrInvalidConfig, err)
+			return fmt.Errorf("%w: invalid KafkaVersion: %w", ErrInvalidConfig, err)
 		}
 	}
 	if c.SASLEnable {
@@ -104,7 +104,7 @@ func (c Config) BuildTLS() (*tls.Config, error) {
 	}
 	tc := &tls.Config{
 		MinVersion:         tls.VersionTLS12,
-		InsecureSkipVerify: c.TLSInsecureSkipVerify,
+		InsecureSkipVerify: c.TLSInsecureSkipVerify, //nolint:gosec // G402: explicit opt-in flag, documented dev/debug only
 	}
 	if c.TLSCert != "" {
 		cert, err := tls.X509KeyPair([]byte(c.TLSCert), []byte(c.TLSKey))

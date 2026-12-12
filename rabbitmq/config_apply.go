@@ -22,7 +22,7 @@ func applyAMQPConfig(ctx context.Context, cfg Config) *amqp.Config {
 		return cfg.AMQPConfig
 	}
 	if ctx == nil {
-		ctx = context.Background()
+		ctx = context.Background() //nolint:contextcheck // a nil ctx from legacy callers is tolerated and replaced by Background
 	}
 	c := &amqp.Config{}
 	if cfg.TLS && cfg.Host != "" {

@@ -31,7 +31,7 @@ func TestBuildWithCtx(t *testing.T) {
 		t.Fatal(err)
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if ctxOrBackground(nil) == nil {
+	if ctxOrBackground(nil) == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("nil ctx must become Background")
 	}
 
@@ -96,7 +96,7 @@ func TestNewProducerWithRetry_ctxCancelStopsRetry(t *testing.T) {
 		t.Fatal(err, calls.Load())
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if _, err := NewProducerWithRetry(nil, ProducerConfig{}); err == nil {
+	if _, err := NewProducerWithRetry(nil, ProducerConfig{}); err == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("expected validation error")
 	}
 }
@@ -122,7 +122,7 @@ func TestNewConsumer_ctxCancelled(t *testing.T) {
 	<-exited // the background goroutine must finish before the seam is restored
 
 	//lint:ignore SA1012 intentional nil context in test
-	if _, err := NewConsumer(nil, &Topology{Topic: "t", Channel: "c"}, ConsumerConfig{}, nil); err == nil {
+	if _, err := NewConsumer(nil, &Topology{Topic: "t", Channel: "c"}, ConsumerConfig{}, nil); err == nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal("expected validation error")
 	}
 }
@@ -139,7 +139,7 @@ func TestRetryManager_ctxPaths(t *testing.T) {
 		t.Fatal(err)
 	}
 	//lint:ignore SA1012 intentional nil context in test
-	if err := rm.execute(nil, func(context.Context) error { return nil }); err != nil {
+	if err := rm.execute(nil, func(context.Context) error { return nil }); err != nil { //nolint:staticcheck // SA1012: intentional nil context in test
 		t.Fatal(err)
 	}
 	if err := rm.sleep(context.Background(), 0); err != nil {

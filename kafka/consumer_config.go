@@ -112,7 +112,7 @@ func (c *ConsumerConfig) Validate() error {
 		c.RebalanceStrategy = RebalanceRange
 	}
 	if _, err := parseRebalanceStrategy(c.RebalanceStrategy); err != nil {
-		return fmt.Errorf("%w: %v", ErrInvalidConfig, err)
+		return fmt.Errorf("%w: %w", ErrInvalidConfig, err)
 	}
 	return nil
 }

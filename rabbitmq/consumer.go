@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"math"
 	"sync"
 	"sync/atomic"
 
@@ -134,6 +135,9 @@ func headerDeliveryCount(d amqp.Delivery) (count int, ok bool) {
 	case uint32:
 		return int(v), true
 	case uint64:
+		if v > math.MaxInt {
+			return 0, false
+		}
 		return int(v), true
 	}
 	return 0, false

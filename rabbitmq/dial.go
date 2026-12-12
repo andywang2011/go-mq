@@ -7,9 +7,7 @@ import (
 	amqp "github.com/rabbitmq/amqp091-go"
 )
 
-var amqpDial = func(url string, cfg amqp.Config) (*amqp.Connection, error) {
-	return amqp.DialConfig(url, cfg)
-}
+var amqpDial = amqp.DialConfig
 
 func dsnList(c Config) []string {
 	if len(c.URLs) > 0 {

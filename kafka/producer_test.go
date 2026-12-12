@@ -1,8 +1,9 @@
 package kafka
 
-import "context"
-
-import "testing"
+import (
+	"context"
+	"testing"
+)
 
 func TestNewSyncProducer_EmptyBrokers(t *testing.T) {
 	_, err := NewSyncProducer(context.Background(), Config{}, ProducerConfigDefault())

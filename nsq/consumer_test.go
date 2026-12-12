@@ -42,7 +42,7 @@ func TestNewConsumer_success(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer c.Stop()
-	var _ Consumer = c
+	var _ = c
 	if c == nil {
 		t.Fatal("expected consumer")
 	}

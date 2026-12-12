@@ -1,3 +1,4 @@
+// Package mqadapter adapts the native RabbitMQ producer and consumer to the go-mq interfaces.
 package mqadapter
 
 import (

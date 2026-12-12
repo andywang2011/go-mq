@@ -60,9 +60,7 @@ func TestNewProducer_pingError(t *testing.T) {
 		newNSQProducer = oldNew
 		producerPing = oldPing
 	}()
-	newNSQProducer = func(addr string, cfg *nsqio.Config) (*nsqio.Producer, error) {
-		return nsqio.NewProducer(addr, cfg)
-	}
+	newNSQProducer = nsqio.NewProducer
 	producerPing = func(*nsqio.Producer) error {
 		return errors.New("ping failed")
 	}

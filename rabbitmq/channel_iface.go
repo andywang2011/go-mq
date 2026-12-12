@@ -23,7 +23,7 @@ type amqpPublishChannel struct {
 }
 
 func (c amqpPublishChannel) PublishWithConfirm(ctx context.Context, exchange, key string, mandatory, immediate bool, msg amqp.Publishing) (confirmWaiter, error) {
-	dc, err := c.Channel.PublishWithDeferredConfirmWithContext(ctx, exchange, key, mandatory, immediate, msg)
+	dc, err := c.PublishWithDeferredConfirmWithContext(ctx, exchange, key, mandatory, immediate, msg)
 	if err != nil {
 		return nil, err
 	}

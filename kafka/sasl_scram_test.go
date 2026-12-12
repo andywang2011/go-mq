@@ -106,7 +106,7 @@ func TestConfig_Validate_SCRAMRequiresTLSAndCredentials(t *testing.T) {
 		"no password": {Brokers: []string{"b:9092"}, SASLEnable: true, TLSEnable: true, SASLMechanism: SASLMechanismSCRAMSHA512, SASLUser: "u"},
 	}
 	for name, cfg := range cases {
-		cfg := cfg
+
 		if err := cfg.Validate(); !errors.Is(err, ErrInvalidConfig) {
 			t.Errorf("%s: want ErrInvalidConfig, got %v", name, err)
 		}
