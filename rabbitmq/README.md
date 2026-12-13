@@ -50,11 +50,7 @@ a rejected message is discarded.** `UnlimitedRedelivery` restores endless requeu
 
 ## Examples
 
-```bash
-export AMQP_URL='amqps://app:<password>@mq.example.com:5671/'  # guest/guest is rejected
-cd go-rabbitmq/examples/producer && go run .
-cd go-rabbitmq/examples/consumer && go run .
-```
+Runnable, compile-checked examples live in `example_test.go` and render on pkg.go.dev.
 
 ## License
 
