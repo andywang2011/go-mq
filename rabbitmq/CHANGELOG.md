@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-13
+
+### Changed
+
+- README Examples section points at `example_test.go` instead of a missing `examples/` directory. No code change.
+
 ## [0.1.1] - 2026-12-12
 
 ## [0.3.0] - 2026-12-11
