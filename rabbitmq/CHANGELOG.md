@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Changed (behaviour)
 
 - **Consuming requires a poison policy.** A message that fails `MaxRedelivery` times is rejected without requeue, which drops it unless the queue has a dead-letter exchange. `Consume` now returns `ErrPoisonPolicy` unless `QueueArgs["x-dead-letter-exchange"]`, `DeadLetterConfigured`, `DiscardPoison` or `UnlimitedRedelivery` is set.

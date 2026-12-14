@@ -3,7 +3,7 @@ module github.com/andywang2011/go-mq/rabbitmq
 go 1.27.5
 
 require (
-	github.com/andywang2011/go-mq v0.3.1
+	github.com/andywang2011/go-mq v0.4.0
 	github.com/rabbitmq/amqp091-go v1.16.0
 	go.uber.org/goleak v1.3.0
 )
