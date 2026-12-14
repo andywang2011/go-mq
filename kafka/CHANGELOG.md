@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Changed (behaviour)
 
 - **Poison messages no longer end the claim.** A message that fails `MaxRetries` with no DLQ was returned as `ErrPoisonMessage`; Sarama then cancelled the whole session and rebalanced every partition of the group, again and again. The message is now retried in place every `ConsumeRetryDelay` (blocking only its partition) until it succeeds, the context ends, or `DropPoisonWithoutDLQ` / a DLQ takes it. `ErrPoisonMessage` is removed.
