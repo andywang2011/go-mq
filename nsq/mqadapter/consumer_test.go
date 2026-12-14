@@ -116,3 +116,27 @@ func TestConsumerClose(t *testing.T) {
 		t.Fatal("expected Stop")
 	}
 }
+
+func TestConsumerRunFillsDelivery(t *testing.T) {
+	t.Parallel()
+	handlerCh := make(chan nsqio.Handler, 1)
+	c := NewConsumer(func(_ context.Context, _ string, handler nsqio.Handler) (nsq.Consumer, error) {
+		handlerCh <- handler
+		return &fakeNSQConsumer{stopCh: make(chan int)}, nil
+	})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	got := make(chan mq.Message, 1)
+	go func() {
+		_ = c.Run(ctx, "t", func(_ context.Context, m mq.Message) error { got <- m; return nil })
+	}()
+	h := <-handlerCh
+	m := &nsqio.Message{Body: []byte("x"), Attempts: 3}
+	copy(m.ID[:], "0123456789abcdef")
+	if err := h.HandleMessage(m); err != nil {
+		t.Fatal(err)
+	}
+	if d := (<-got).Delivery; d.ID != "0123456789abcdef" || d.Attempt != 3 {
+		t.Fatalf("Delivery = %+v", d)
+	}
+}

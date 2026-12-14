@@ -48,8 +48,11 @@ type ProducerConfig struct {
 	// plaintext, which is only acceptable on a trusted network.
 	TLSConfig *tls.Config
 	// AuthSecret is sent to nsqd for its auth server; it travels in clear text
-	// unless TLSConfig is set.
+	// unless TLS is on, so Validate refuses it without TLSConfig (or an
+	// NSQConfig with TlsV1) unless AllowInsecureAuth is set.
 	AuthSecret string
+	// AllowInsecureAuth permits AuthSecret over a plaintext connection.
+	AllowInsecureAuth bool
 
 	// Address is the nsqd host:port; required unless Addresses is set.
 	Address string
@@ -76,8 +79,9 @@ type ProducerConfig struct {
 type ConsumerConfig struct {
 	// TLSConfig and AuthSecret behave as in ProducerConfig, for the nsqd
 	// connections the consumer opens after lookup.
-	TLSConfig  *tls.Config
-	AuthSecret string
+	TLSConfig         *tls.Config
+	AuthSecret        string
+	AllowInsecureAuth bool
 
 	// LookupAddress single lookupd (used when LookupAddresses is empty).
 	LookupAddress string
@@ -171,10 +175,21 @@ func (c *ProducerConfig) Validate() error {
 	if c.Address == "" && len(c.Addresses) == 0 {
 		return fmt.Errorf("%w: producer address is required", ErrInvalidConfig)
 	}
+	if err := requireTLSForAuth(c.AuthSecret, c.TLSConfig, c.NSQConfig, c.AllowInsecureAuth); err != nil {
+		return err
+	}
 	if c.Retry.MaxAttempts > 0 {
 		normalizeRetry(&c.Retry)
 	}
 	return nil
+}
+
+// requireTLSForAuth refuses to send an auth secret over a plaintext connection.
+func requireTLSForAuth(secret string, tlsConf *tls.Config, nsqConf *nsqio.Config, allow bool) error {
+	if secret == "" || allow || tlsConf != nil || (nsqConf != nil && nsqConf.TlsV1) {
+		return nil
+	}
+	return fmt.Errorf("%w: AuthSecret would be sent in clear text; set TLSConfig or AllowInsecureAuth", ErrInvalidConfig)
 }
 
 // Validate checks consumer lookup config.
@@ -182,7 +197,7 @@ func (c *ConsumerConfig) Validate() error {
 	if c.LookupAddress == "" && len(c.LookupAddresses) == 0 {
 		return fmt.Errorf("%w: lookup address or lookup_addresses is required", ErrInvalidConfig)
 	}
-	return nil
+	return requireTLSForAuth(c.AuthSecret, c.TLSConfig, c.NSQConfig, c.AllowInsecureAuth)
 }
 
 // Validate checks topology and applies defaults.

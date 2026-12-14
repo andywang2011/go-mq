@@ -86,7 +86,7 @@ func TestConsumer_Consume_successAck(t *testing.T) {
 	openConsumeChannel = func(*Conn) (consumeChannel, error) {
 		return &fakeConsumeChannel{deliveries: ch}, nil
 	}
-	c, err := NewConsumer(context.Background(), Config{URL: "amqp://x"})
+	c, err := NewConsumer(context.Background(), Config{URL: "amqp://x", DiscardPoison: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -163,8 +163,9 @@ func TestConsumer_ErrorHandler(t *testing.T) {
 	}
 	var handled error
 	c, err := NewConsumer(context.Background(), Config{
-		URL:          "amqp://x",
-		ErrorHandler: func(err error) { handled = err },
+		URL:           "amqp://x",
+		DiscardPoison: true,
+		ErrorHandler:  func(err error) { handled = err },
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -279,5 +280,18 @@ func TestConsumer_Consume_consumeError(t *testing.T) {
 	err = c.Consume(context.Background(), "q", nil)
 	if err == nil {
 		t.Fatal("expected error")
+	}
+}
+
+func TestConsume_refusesToDiscardPoisonSilently(t *testing.T) {
+	c := &consumer{channel: &fakeConsumeChannel{deliveries: make(chan amqp.Delivery)}, cfg: Config{}}
+	err := c.Consume(context.Background(), "q", func(context.Context, amqp.Delivery) error { return nil })
+	if !errors.Is(err, ErrPoisonPolicy) {
+		t.Fatalf("err = %v, want ErrPoisonPolicy", err)
+	}
+	for _, cfg := range []Config{{DiscardPoison: true}, {DeadLetterConfigured: true}, {UnlimitedRedelivery: true}, {QueueArgs: amqp.Table{"x-dead-letter-exchange": "dlx"}}} {
+		if err := cfg.checkPoisonPolicy(); err != nil {
+			t.Fatalf("%+v refused: %v", cfg, err)
+		}
 	}
 }

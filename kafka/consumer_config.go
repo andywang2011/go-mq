@@ -46,8 +46,8 @@ type ConsumerConfig struct {
 	DLQTopic string
 	// DropPoisonWithoutDLQ commits (discards) a message that still fails after
 	// MaxRetries when there is no DLQ. Default false: the offset is not
-	// committed, the claim ends with ErrPoisonMessage and the message is
-	// redelivered, which blocks the partition until the handler succeeds.
+	// committed and the handler is retried in place every ConsumeRetryDelay,
+	// which blocks that partition (and only that partition) until it succeeds.
 	DropPoisonWithoutDLQ bool
 
 	// BootstrapMaxRetries is how many extra attempts to create the consumer group (0 = one try).

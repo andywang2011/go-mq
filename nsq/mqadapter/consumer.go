@@ -35,8 +35,8 @@ func NewConsumer(factory ConsumerFactory) *Consumer {
 
 // Run builds a consumer for topic, then waits until ctx cancellation or stop.
 //
-// The mq.Message passed to h only has Topic and Body populated; NSQ has no
-// Key or Headers, so those fields are always empty on this adapter.
+// The mq.Message passed to h has Topic, Body and Delivery populated; NSQ has
+// no Key or Headers, so those fields are always empty on this adapter.
 func (c *Consumer) Run(ctx context.Context, topic string, h mq.Handler) error {
 	if c == nil || c.factory == nil {
 		return fmt.Errorf("nsq mqadapter: consumer factory is nil")
@@ -49,7 +49,11 @@ func (c *Consumer) Run(ctx context.Context, topic string, h mq.Handler) error {
 		if m == nil {
 			return nil
 		}
-		return h(ctx, mq.Message{Topic: topic, Body: m.Body})
+		return h(ctx, mq.Message{
+			Topic:    topic,
+			Body:     m.Body,
+			Delivery: mq.Delivery{ID: string(m.ID[:]), Attempt: int(m.Attempts)},
+		})
 	}))
 	if err != nil {
 		return err

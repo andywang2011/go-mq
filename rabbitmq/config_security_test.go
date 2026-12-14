@@ -60,7 +60,7 @@ func (q *qosChannel) Qos(prefetch, size int, global bool) error {
 
 func TestConcurrencyRaisesPrefetch(t *testing.T) {
 	ch := &qosChannel{}
-	c := &consumer{channel: ch, cfg: Config{PrefetchCount: 1}}
+	c := &consumer{channel: ch, cfg: Config{PrefetchCount: 1, DiscardPoison: true}}
 	_ = c.ConsumeWithConcurrency(context.Background(), "q", 8, nil)
 	if ch.prefetch != 8 {
 		t.Fatalf("prefetch = %d, want 8 (concurrency must not be capped by PrefetchCount=1)", ch.prefetch)

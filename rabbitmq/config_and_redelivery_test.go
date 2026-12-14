@@ -174,7 +174,7 @@ func runConsume(t *testing.T, cfg Config, d amqp.Delivery, handlerErr error) (na
 func TestConsumer_MaxRedelivery_deadLetters(t *testing.T) {
 	a := newFakeAcker()
 	d := amqp.Delivery{Acknowledger: a, Redelivered: true, Headers: amqp.Table{"x-delivery-count": int64(3)}}
-	if nack, requeue := runConsume(t, Config{MaxRedelivery: 3, ErrorHandler: func(error) {}}, d, errors.New("boom")); !nack || requeue {
+	if nack, requeue := runConsume(t, Config{DiscardPoison: true, MaxRedelivery: 3, ErrorHandler: func(error) {}}, d, errors.New("boom")); !nack || requeue {
 		t.Fatal("expected requeue=false once MaxRedelivery exceeded")
 	}
 }
@@ -182,7 +182,7 @@ func TestConsumer_MaxRedelivery_deadLetters(t *testing.T) {
 func TestConsumer_MaxRedelivery_requeuesBelowLimit(t *testing.T) {
 	a := newFakeAcker()
 	d := amqp.Delivery{Acknowledger: a}
-	if nack, requeue := runConsume(t, Config{MaxRedelivery: 3, ErrorHandler: func(error) {}}, d, errors.New("boom")); !nack || !requeue {
+	if nack, requeue := runConsume(t, Config{DiscardPoison: true, MaxRedelivery: 3, ErrorHandler: func(error) {}}, d, errors.New("boom")); !nack || !requeue {
 		t.Fatal("expected requeue=true below limit")
 	}
 }
@@ -193,7 +193,7 @@ func TestConsumer_ctxCancelWhileWorkersBusy_doesNotHang(t *testing.T) {
 	for i := 0; i < 8; i++ {
 		deliveries <- amqp.Delivery{Acknowledger: a}
 	}
-	c := &consumer{channel: &fakeConsumeChannel{deliveries: deliveries}, cfg: Config{PrefetchCount: 1}}
+	c := &consumer{channel: &fakeConsumeChannel{deliveries: deliveries}, cfg: Config{PrefetchCount: 1, DiscardPoison: true}}
 	ctx, cancel := context.WithCancel(context.Background())
 	release := make(chan struct{})
 	started := make(chan struct{}, 1)

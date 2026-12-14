@@ -41,7 +41,7 @@ func TestConsume_failureDuringShutdownRequeues(t *testing.T) {
 	a := newFakeAcker()
 	deliveries := make(chan amqp.Delivery, 1)
 	deliveries <- amqp.Delivery{Acknowledger: a, Redelivered: true}
-	c := &consumer{channel: &fakeConsumeChannel{deliveries: deliveries}, cfg: Config{ErrorHandler: func(error) {}}}
+	c := &consumer{channel: &fakeConsumeChannel{deliveries: deliveries}, cfg: Config{DiscardPoison: true, ErrorHandler: func(error) {}}}
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	done := make(chan error, 1)

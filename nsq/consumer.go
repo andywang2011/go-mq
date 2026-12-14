@@ -32,6 +32,9 @@ func NewConsumer(ctx context.Context, topo *Topology, cfg ConsumerConfig, handle
 	if topo == nil {
 		return nil, fmt.Errorf("nsq: topology is nil")
 	}
+	if handler == nil {
+		return nil, ErrHandlerNil
+	}
 	if err := topo.Validate(); err != nil {
 		return nil, err
 	}
@@ -44,9 +47,7 @@ func NewConsumer(ctx context.Context, topo *Topology, cfg ConsumerConfig, handle
 	if err != nil {
 		return nil, fmt.Errorf("nsq new consumer: %w", err)
 	}
-	if handler != nil {
-		handler = withGiveUp(*topo, handler)
-	}
+	handler = withGiveUp(*topo, handler)
 	consumer.AddConcurrentHandlers(handler, topo.Concurrency)
 
 	_, err = buildWithCtx(ctx, func() (struct{}, error) {

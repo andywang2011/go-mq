@@ -11,6 +11,8 @@ import (
 type Conn struct {
 	conn *amqp.Connection
 	cfg  Config
+	// lost overrides the driver's closed check (tests).
+	lost func() bool
 }
 
 var connectConn = defaultConnectConn
@@ -105,6 +107,18 @@ func (c *Conn) NotifyClose() <-chan *amqp.Error {
 		return nil
 	}
 	return c.conn.NotifyClose(make(chan *amqp.Error, 1))
+}
+
+// IsClosed reports whether the connection is known to be lost. A zero Conn or
+// one without a driver connection (tests) is not closed.
+func (c *Conn) IsClosed() bool {
+	if c == nil {
+		return false
+	}
+	if c.lost != nil {
+		return c.lost()
+	}
+	return c.conn != nil && c.conn.IsClosed()
 }
 
 // Close closes the connection; safe to call multiple times.

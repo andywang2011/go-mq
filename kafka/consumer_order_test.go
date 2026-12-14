@@ -151,7 +151,7 @@ func TestConsumeClaim_lowOffsetFailureBlocksHigherMarks(t *testing.T) {
 // Gaps in offsets (compaction, transaction markers) must not stall marking.
 func TestOffsetTracker_gaps(t *testing.T) {
 	sess := &orderSession{ctx: context.Background()}
-	tr := newOffsetTracker(sess)
+	tr := newOffsetTracker(sess, 16)
 	m := map[int64]*sarama.ConsumerMessage{}
 	for _, o := range []int64{3, 7, 8, 20} {
 		m[o] = &sarama.ConsumerMessage{Offset: o}
@@ -184,5 +184,27 @@ func TestConsumerConfig_partitionConcurrencyOptIn(t *testing.T) {
 	c.AllowPartitionConcurrency = true
 	if err := c.Validate(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// One stuck message must not let the unmarked backlog grow without bound.
+func TestOffsetTracker_acquireBlocksWhenTheBacklogIsFull(t *testing.T) {
+	sess := &orderSession{ctx: context.Background()}
+	tr := newOffsetTracker(sess, 2)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	m1, m2 := &sarama.ConsumerMessage{Offset: 1}, &sarama.ConsumerMessage{Offset: 2}
+	for _, m := range []*sarama.ConsumerMessage{m1, m2} {
+		if !tr.acquire(ctx) {
+			t.Fatal("room expected")
+		}
+		tr.dispatched(m)
+	}
+	if tr.acquire(ctx) {
+		t.Fatal("a third message must wait while the first two are unmarked")
+	}
+	tr.completed(m1)
+	if !tr.acquire(context.Background()) {
+		t.Fatal("marking offset 1 must free a slot")
 	}
 }

@@ -41,10 +41,19 @@ func buildDLQMessage(dlqTopic string, msg *sarama.ConsumerMessage, handlerErr er
 	if err != nil {
 		return nil, fmt.Errorf("kafka dlq marshal: %w", err)
 	}
+	// The original record headers (trace id, schema version, ...) travel with the
+	// envelope so a replay tool keeps the context of the failed message.
+	headers := make([]sarama.RecordHeader, 0, len(msg.Headers))
+	for _, h := range msg.Headers {
+		if h != nil {
+			headers = append(headers, *h)
+		}
+	}
 	return &sarama.ProducerMessage{
-		Topic: dlqTopic,
-		Key:   sarama.ByteEncoder(msg.Key),
-		Value: sarama.ByteEncoder(body),
+		Topic:   dlqTopic,
+		Key:     sarama.ByteEncoder(msg.Key),
+		Value:   sarama.ByteEncoder(body),
+		Headers: headers,
 	}, nil
 }
 

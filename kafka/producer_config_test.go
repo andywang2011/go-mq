@@ -2,6 +2,7 @@ package kafka
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -93,5 +94,34 @@ func TestNewSyncProducer_InvalidCompression(t *testing.T) {
 	_, err := NewSyncProducer(context.Background(), Config{Brokers: []string{"127.0.0.1:9092"}}, ProducerConfig{Compression: "bad"})
 	if err == nil {
 		t.Fatal("expected error")
+	}
+}
+
+func TestPartitionerDefaultsToTheJavaCompatibleHash(t *testing.T) {
+	pc := ProducerConfigDefault()
+	if pc.Partitioner != PartitionerReference {
+		t.Fatalf("Partitioner = %q", pc.Partitioner)
+	}
+	sc := sarama.NewConfig()
+	if err := pc.applyProducer(sc); err != nil {
+		t.Fatal(err)
+	}
+	// murmur2("user-1") % 12 as the Java client computes it.
+	got, err := sc.Producer.Partitioner("orders").Partition(&sarama.ProducerMessage{Topic: "orders", Key: sarama.StringEncoder("user-1")}, 12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ref, _ := sarama.NewReferenceHashPartitioner("orders").Partition(&sarama.ProducerMessage{Topic: "orders", Key: sarama.StringEncoder("user-1")}, 12)
+	if got != ref {
+		t.Fatalf("partition %d, reference hash gives %d", got, ref)
+	}
+	pc.Partitioner = PartitionerHash
+	sc = sarama.NewConfig()
+	if err := pc.applyProducer(sc); err != nil {
+		t.Fatal(err)
+	}
+	pc.Partitioner = "bogus"
+	if err := pc.Validate(); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("unknown partitioner accepted: %v", err)
 	}
 }

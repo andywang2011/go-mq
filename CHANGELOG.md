@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `mq.Delivery` (`Message.Delivery`): consumer-side `ID` and `Attempt` so handlers can deduplicate. Filled by the three `mqadapter` consumers; ignored by producers.
+
 ## [0.3.1] - 2026-12-12
 
 ### Security

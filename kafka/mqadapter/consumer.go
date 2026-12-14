@@ -85,8 +85,9 @@ func fromSarama(msg *sarama.ConsumerMessage) mq.Message {
 		return mq.Message{}
 	}
 	out := mq.Message{
-		Topic: msg.Topic,
-		Body:  msg.Value,
+		Topic:    msg.Topic,
+		Body:     msg.Value,
+		Delivery: mq.Delivery{ID: fmt.Sprintf("%s/%d/%d", msg.Topic, msg.Partition, msg.Offset)},
 	}
 	if len(msg.Key) > 0 {
 		out.Key = string(msg.Key)

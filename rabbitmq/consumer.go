@@ -3,7 +3,7 @@ package rabbitmq
 import (
 	"context"
 	"fmt"
-	"log"
+	"log/slog"
 	"math"
 	"sync"
 	"sync/atomic"
@@ -115,6 +115,13 @@ func deliveryCount(d amqp.Delivery) int {
 	return 0
 }
 
+// DeliveryAttempt returns the 1-based delivery attempt of d: exact on quorum
+// queues (x-delivery-count), 2 for a redelivered message on a classic queue,
+// otherwise 1.
+func DeliveryAttempt(d amqp.Delivery) int {
+	return deliveryCount(d) + 1
+}
+
 // headerDeliveryCount reads x-delivery-count; ok is false when it is absent.
 func headerDeliveryCount(d amqp.Delivery) (count int, ok bool) {
 	switch v := d.Headers["x-delivery-count"].(type) {
@@ -148,7 +155,20 @@ func (c *consumer) onHandlerError(err error) {
 		c.cfg.ErrorHandler(err)
 		return
 	}
-	log.Printf("rabbitmq handler err: %v", err)
+	slog.Warn("rabbitmq: consumer error", "err", err)
+}
+
+// handlerFailed reports a failed handler. With no ErrorHandler the log line
+// leaves the handler's error out, as it may hold message content; it names the
+// message instead. Set ErrorHandler to see the error.
+func (c *consumer) handlerFailed(queue string, d amqp.Delivery, err error) {
+	if c.cfg.ErrorHandler != nil {
+		c.cfg.ErrorHandler(err)
+		return
+	}
+	slog.Warn("rabbitmq: handler failed",
+		"queue", queue, "exchange", d.Exchange, "routing_key", d.RoutingKey,
+		"message_id", d.MessageId, "attempt", DeliveryAttempt(d))
 }
 
 // reportSettle surfaces a failed Ack or Nack: the broker will redeliver.
@@ -174,6 +194,9 @@ func (c *consumer) ConsumeWithConcurrency(ctx context.Context, queue string, con
 	}
 	if concurrency < 1 {
 		concurrency = 1
+	}
+	if err := c.cfg.checkPoisonPolicy(); err != nil {
+		return err
 	}
 	// The broker hands out at most PrefetchCount unacknowledged messages, so a
 	// smaller prefetch would silently cap the concurrency at PrefetchCount.
@@ -204,7 +227,7 @@ func (c *consumer) ConsumeWithConcurrency(ctx context.Context, queue string, con
 				if err != nil {
 					// A failure while stopping may be caused by the stop itself.
 					c.reportSettle(d.Nack(false, ctx.Err() != nil || c.shouldRequeue(d)))
-					c.onHandlerError(err)
+					c.handlerFailed(queue, d, err)
 				} else {
 					c.reportSettle(d.Ack(false))
 				}

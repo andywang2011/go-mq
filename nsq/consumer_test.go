@@ -109,3 +109,10 @@ func TestNewConsumer_newConsumerError(t *testing.T) {
 		t.Fatal("expected error")
 	}
 }
+
+func TestNewConsumerRejectsNilHandler(t *testing.T) {
+	topo := &Topology{Topic: "t", Channel: "c"}
+	if _, err := NewConsumer(context.Background(), topo, ConsumerConfig{LookupAddress: "lookupd:4161"}, nil); !errors.Is(err, ErrHandlerNil) {
+		t.Fatalf("err = %v, want ErrHandlerNil (a nil handler panics on the first message)", err)
+	}
+}

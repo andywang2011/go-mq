@@ -20,3 +20,10 @@ func TestMessageSchemaVersion(t *testing.T) {
 		t.Fatal("HeaderSchemaVersion must be a non-empty header key")
 	}
 }
+
+func TestMessageDeliveryZeroOnPublish(t *testing.T) {
+	var m mq.Message
+	if m.Delivery != (mq.Delivery{}) {
+		t.Fatalf("a new message must carry no delivery info: %+v", m.Delivery)
+	}
+}

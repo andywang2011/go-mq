@@ -1,8 +1,12 @@
 package nsq
 
 import (
+	"crypto/tls"
+	"errors"
 	"testing"
 	"time"
+
+	nsqio "github.com/nsqio/go-nsq"
 )
 
 func TestProducerConfig_Validate(t *testing.T) {
@@ -72,5 +76,30 @@ func TestTopology_Validate_custom(t *testing.T) {
 	}
 	if topo.Concurrency != 2 {
 		t.Fatal("custom concurrency overwritten")
+	}
+}
+
+func TestAuthSecretNeedsTLSOrOptIn(t *testing.T) {
+	p := ProducerConfig{Address: "nsqd:4150", AuthSecret: "s3cret"}
+	if err := p.Validate(); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("producer: AuthSecret over plaintext accepted: %v", err)
+	}
+	c := ConsumerConfig{LookupAddress: "lookupd:4161", AuthSecret: "s3cret"}
+	if err := c.Validate(); !errors.Is(err, ErrInvalidConfig) {
+		t.Fatalf("consumer: AuthSecret over plaintext accepted: %v", err)
+	}
+	p.AllowInsecureAuth = true
+	if err := p.Validate(); err != nil {
+		t.Fatalf("opt-in: %v", err)
+	}
+	p = ProducerConfig{Address: "nsqd:4150", AuthSecret: "s3cret", TLSConfig: &tls.Config{MinVersion: tls.VersionTLS12}}
+	if err := p.Validate(); err != nil {
+		t.Fatalf("with TLS: %v", err)
+	}
+	nc := nsqio.NewConfig()
+	nc.TlsV1 = true
+	c = ConsumerConfig{LookupAddress: "lookupd:4161", AuthSecret: "s3cret", NSQConfig: nc}
+	if err := c.Validate(); err != nil {
+		t.Fatalf("NSQConfig with TlsV1: %v", err)
 	}
 }

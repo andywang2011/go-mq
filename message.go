@@ -19,6 +19,20 @@ const (
 // Header is a string map of message metadata.
 type Header map[string]string
 
+// Delivery describes how a consumed message reached the handler, so a handler
+// can deduplicate: delivery is at-least-once and the same message can arrive
+// again. It is the zero value on a message about to be published.
+type Delivery struct {
+	// ID identifies the message across redeliveries. Kafka: "topic/partition/offset".
+	// NSQ: the id nsqd assigned. RabbitMQ: the MessageId the publisher set, empty
+	// when it set none (the broker has no other stable id).
+	ID string
+	// Attempt is the 1-based delivery attempt when the broker reports it (NSQ;
+	// RabbitMQ quorum queues, and 2 on a classic queue when Redelivered is set).
+	// Zero means unknown, as on Kafka, where redelivery is a re-read of an offset.
+	Attempt int
+}
+
 // Message is a broker-agnostic payload exchanged by Producer and Consumer.
 type Message struct {
 	// Topic is the destination topic, exchange routing key, or queue name.
@@ -37,4 +51,6 @@ type Message struct {
 	// The Kafka and RabbitMQ adapters carry it as HeaderSchemaVersion; the NSQ adapter
 	// refuses to publish a versioned message.
 	SchemaVersion int
+	// Delivery is filled by the Consumer adapters and ignored by Producers.
+	Delivery Delivery
 }

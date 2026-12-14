@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (behaviour)
+
+- **Poison messages no longer end the claim.** A message that fails `MaxRetries` with no DLQ was returned as `ErrPoisonMessage`; Sarama then cancelled the whole session and rebalanced every partition of the group, again and again. The message is now retried in place every `ConsumeRetryDelay` (blocking only its partition) until it succeeds, the context ends, or `DropPoisonWithoutDLQ` / a DLQ takes it. `ErrPoisonMessage` is removed.
+- **Default partitioner is the Java-compatible murmur2** (`ProducerConfig.Partitioner = "reference"`), so keys land on the same partition as other producers. Set `"hash"` for the previous FNV-1a. Existing keyed topics get a different key-to-partition mapping on upgrade.
+- Unmarked offsets are bounded (64 per worker): a stuck message no longer lets the backlog grow without limit.
+
+### Fixed
+
+- DLQ records keep the original message's headers.
+
 ### Security
 
 - `Config.String`, `GoString` and `LogValue` mask `SASLPassword` and `TLSKey`.

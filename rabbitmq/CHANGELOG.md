@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (behaviour)
+
+- **Consuming requires a poison policy.** A message that fails `MaxRedelivery` times is rejected without requeue, which drops it unless the queue has a dead-letter exchange. `Consume` now returns `ErrPoisonPolicy` unless `QueueArgs["x-dead-letter-exchange"]`, `DeadLetterConfigured`, `DiscardPoison` or `UnlimitedRedelivery` is set.
+- The producer publishes on `PublishChannels` channels (default 4), so confirms overlap instead of one per round trip. A lost channel or connection is reopened by the next `Publish`; a publish that failed before its frame was written is retried once.
+- Without `ErrorHandler`, a failed handler is logged with `slog` and without the error text (queue, exchange, routing key, message id, attempt); it was `log.Printf` of the error.
+
 ### Security
 
 - `Config.String`, `GoString` and `LogValue` mask the password, the credentials in `URL` / `URLs` and hide `AMQPConfig` (it can hold SASL credentials), so `%v`, `%+v`, `%#v` and `slog` no longer print them.

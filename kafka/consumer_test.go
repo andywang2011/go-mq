@@ -217,8 +217,9 @@ func TestConsumer_processMessage_HandlerErrorHook(t *testing.T) {
 	called := 0
 	c := &Consumer{
 		config: ConsumerConfig{
-			MaxRetries: 1,
-			RetryDelay: time.Millisecond,
+			MaxRetries:           1,
+			RetryDelay:           time.Millisecond,
+			DropPoisonWithoutDLQ: true, // the handler never succeeds; do not block in place
 			Hooks: ConsumerHooks{
 				OnHandlerError: func(_ context.Context, _ *sarama.ConsumerMessage, _ error, attempt int) {
 					called++
@@ -264,8 +265,9 @@ func TestConsumer_processMessage_OnPoison(t *testing.T) {
 	poisonCalled := false
 	c := &Consumer{
 		config: ConsumerConfig{
-			MaxRetries: 0,
-			RetryDelay: time.Millisecond,
+			MaxRetries:           0,
+			RetryDelay:           time.Millisecond,
+			DropPoisonWithoutDLQ: true, // the handler never succeeds; do not block in place
 			Hooks: ConsumerHooks{
 				OnPoison: func(_ context.Context, _ *sarama.ConsumerMessage, _ error) {
 					poisonCalled = true

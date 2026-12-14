@@ -121,3 +121,10 @@ func TestFromSaramaNil(t *testing.T) {
 		t.Fatalf("unexpected %+v", m)
 	}
 }
+
+func TestFromSaramaFillsDeliveryID(t *testing.T) {
+	m := fromSarama(&sarama.ConsumerMessage{Topic: "orders", Partition: 3, Offset: 42})
+	if m.Delivery.ID != "orders/3/42" || m.Delivery.Attempt != 0 {
+		t.Fatalf("Delivery = %+v", m.Delivery)
+	}
+}

@@ -95,3 +95,16 @@ func TestConsumerRunError(t *testing.T) {
 		t.Fatalf("err = %v", err)
 	}
 }
+
+func TestFromDeliveryFillsDelivery(t *testing.T) {
+	m := fromDelivery("q", amqp.Delivery{MessageId: "m-1", Headers: amqp.Table{"x-delivery-count": int64(2)}})
+	if m.Delivery.ID != "m-1" || m.Delivery.Attempt != 3 {
+		t.Fatalf("Delivery = %+v", m.Delivery)
+	}
+	if m := fromDelivery("q", amqp.Delivery{Redelivered: true}); m.Delivery.Attempt != 2 {
+		t.Fatalf("classic redelivery attempt = %d", m.Delivery.Attempt)
+	}
+	if m := fromDelivery("q", amqp.Delivery{}); m.Delivery.Attempt != 1 {
+		t.Fatalf("first delivery attempt = %d", m.Delivery.Attempt)
+	}
+}

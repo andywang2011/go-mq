@@ -27,8 +27,8 @@
 //
 // Failed messages:
 //   - After MaxRetries a message goes to the DLQ when one is configured.
-//   - Without a DLQ it is not committed: the claim ends with ErrPoisonMessage and
-//     the message is redelivered until the handler succeeds, so production
-//     consumers should configure a DLQ. ConsumerConfig.DropPoisonWithoutDLQ
+//   - Without a DLQ it is not committed: the handler is retried in place every
+//     ConsumeRetryDelay until it succeeds, which blocks that partition only, so
+//     production consumers should configure a DLQ. ConsumerConfig.DropPoisonWithoutDLQ
 //     discards it instead.
 package kafka

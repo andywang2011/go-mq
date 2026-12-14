@@ -59,6 +59,10 @@ func fromDelivery(topic string, d amqp.Delivery) mq.Message {
 		Topic: topic,
 		Key:   d.MessageId,
 		Body:  d.Body,
+		Delivery: mq.Delivery{
+			ID:      d.MessageId,
+			Attempt: rabbitmq.DeliveryAttempt(d),
+		},
 	}
 	if len(d.Headers) > 0 {
 		out.Headers = make(mq.Header, len(d.Headers))

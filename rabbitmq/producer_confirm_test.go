@@ -79,6 +79,9 @@ func newTestProducer(t *testing.T, cfg Config, ch *confirmChannel) Producer {
 	if cfg.URL == "" {
 		cfg.URL = "amqp://x"
 	}
+	if cfg.PublishChannels == 0 {
+		cfg.PublishChannels = 1 // every lane shares the one fake channel
+	}
 	p, err := NewProducer(context.Background(), cfg)
 	if err != nil {
 		t.Fatal(err)

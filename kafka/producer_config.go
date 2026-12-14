@@ -16,6 +16,17 @@ const (
 	CompressionZstd   = "zstd"
 )
 
+// Partitioner names for ProducerConfig.Partitioner.
+const (
+	// PartitionerReference hashes the key with murmur2, like the Java client and
+	// librdkafka (consistent_random), so a key lands on the same partition
+	// whichever client produced it. Default.
+	PartitionerReference = "reference"
+	// PartitionerHash hashes the key with FNV-1a, Sarama's own partitioner. Keys
+	// map to different partitions than with the Java client.
+	PartitionerHash = "hash"
+)
+
 // ProducerConfig tunes producer behavior (acks, compression, buffering).
 type ProducerConfig struct {
 	// RequiredAcks is the broker ack level (default WaitForAll).
@@ -28,6 +39,9 @@ type ProducerConfig struct {
 	FlushFrequency time.Duration
 	// FlushMessages enables count-based batch flush when > 0.
 	FlushMessages int
+	// Partitioner is PartitionerReference (default) or PartitionerHash. Messages
+	// without a key are spread randomly with either.
+	Partitioner string
 	// Idempotent enables the idempotent producer (requires Kafka 0.11+).
 	Idempotent bool
 }
@@ -49,6 +63,12 @@ func (pc *ProducerConfig) Validate() error {
 	}
 	if _, err := parseCompression(pc.Compression); err != nil {
 		return fmt.Errorf("%w: %w", ErrInvalidConfig, err)
+	}
+	if pc.Partitioner == "" {
+		pc.Partitioner = PartitionerReference
+	}
+	if pc.Partitioner != PartitionerReference && pc.Partitioner != PartitionerHash {
+		return fmt.Errorf("%w: unknown Partitioner %q (use %q or %q)", ErrInvalidConfig, pc.Partitioner, PartitionerReference, PartitionerHash)
 	}
 	if pc.ChannelBufferSize <= 0 {
 		pc.ChannelBufferSize = 1024
@@ -87,7 +107,11 @@ func (pc *ProducerConfig) applyProducer(sc *sarama.Config) error {
 	}
 	sc.Producer.RequiredAcks = pcCopy.RequiredAcks
 	sc.Producer.Compression = codec
-	sc.Producer.Partitioner = sarama.NewHashPartitioner
+	if pcCopy.Partitioner == PartitionerHash {
+		sc.Producer.Partitioner = sarama.NewHashPartitioner
+	} else {
+		sc.Producer.Partitioner = sarama.NewReferenceHashPartitioner
+	}
 	sc.Producer.Idempotent = pcCopy.Idempotent
 	if pcCopy.Idempotent {
 		sc.Producer.RequiredAcks = sarama.WaitForAll

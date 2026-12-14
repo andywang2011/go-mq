@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed (behaviour)
+
+- `AuthSecret` without TLS is refused by `Validate` (`ErrInvalidConfig`) unless `TLSConfig`/`NSQConfig.TlsV1` is set or `AllowInsecureAuth` is true.
+- `NewConsumer` returns `ErrHandlerNil` for a nil handler instead of panicking on the first message.
+
 ### Security
 
 - `ProducerConfig` / `ConsumerConfig` gain `TLSConfig` and `AuthSecret`; before, TLS and nsqd authentication could only be set by hand-building an `NSQConfig`, so the secure path was not the easy one. Both are also applied on top of a supplied `NSQConfig`. Plaintext remains the default when `TLSConfig` is nil.

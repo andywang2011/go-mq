@@ -1,6 +1,7 @@
 package kafka
 
 import (
+	"context"
 	"sync"
 
 	"github.com/IBM/sarama"
@@ -23,6 +24,10 @@ type offsetTracker struct {
 	byMsg map[*sarama.ConsumerMessage]*trackedMsg
 	// stopped is set when the claim gave up on its workers.
 	stopped bool
+	// slots bounds the dispatched-but-unmarked messages. One stuck message holds
+	// back the commit of everything after it, and without a bound the queue would
+	// grow with every message the other workers finish meanwhile.
+	slots chan struct{}
 }
 
 type trackedMsg struct {
@@ -30,8 +35,22 @@ type trackedMsg struct {
 	done bool
 }
 
-func newOffsetTracker(sess sarama.ConsumerGroupSession) *offsetTracker {
-	return &offsetTracker{sess: sess, byMsg: map[*sarama.ConsumerMessage]*trackedMsg{}}
+func newOffsetTracker(sess sarama.ConsumerGroupSession, backlog int) *offsetTracker {
+	if backlog < 1 {
+		backlog = 1
+	}
+	return &offsetTracker{sess: sess, byMsg: map[*sarama.ConsumerMessage]*trackedMsg{}, slots: make(chan struct{}, backlog)}
+}
+
+// acquire waits for room for one more unmarked message; it reports false when
+// ctx ended first.
+func (t *offsetTracker) acquire(ctx context.Context) bool {
+	select {
+	case t.slots <- struct{}{}:
+		return true
+	case <-ctx.Done():
+		return false
+	}
 }
 
 // dispatched registers msg before it is handed to a worker. Must be called in
@@ -71,5 +90,11 @@ func (t *offsetTracker) completed(msg *sarama.ConsumerMessage) {
 		return
 	}
 	t.queue = append(t.queue[:0], t.queue[i:]...)
+	for ; i > 0; i-- {
+		select {
+		case <-t.slots:
+		default:
+		}
+	}
 	t.sess.MarkMessage(last, "")
 }

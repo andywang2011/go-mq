@@ -35,6 +35,15 @@ func (f *fakePublishChannel) PublishWithConfirm(ctx context.Context, ex, key str
 func (f *fakePublishChannel) Confirm(bool) error                               { return nil }
 func (f *fakePublishChannel) NotifyReturn(c chan amqp.Return) chan amqp.Return { return c }
 
+// testProducer builds a producer around one fake channel, without a broker.
+func testProducer(ch publishChannel) *producer {
+	l := &lane{ch: ch}
+	p := &producer{conn: &Conn{}, lanes: make(chan *lane, 1), all: []*lane{l}, confirms: true}
+	p.connect = func(context.Context, Config) (*Conn, error) { return &Conn{}, nil }
+	p.lanes <- l
+	return p
+}
+
 func TestProducer_Close_nil(t *testing.T) {
 	var p *producer
 	if err := p.Close(); err != nil {
@@ -91,18 +100,17 @@ func TestNewProducer_channelError(t *testing.T) {
 }
 
 func TestProducer_Publish_error(t *testing.T) {
-	p := &producer{channel: &fakePublishChannel{pubErr: errors.New("pub")}}
+	p := testProducer(&fakePublishChannel{pubErr: errors.New("pub")})
 	if err := p.Publish(context.Background(), "", "", nil); err == nil {
 		t.Fatal("expected error")
 	}
 }
 
 func TestProducer_Close_withResources(t *testing.T) {
-	p := &producer{
-		channel: &fakePublishChannel{closeErr: errors.New("ch")},
-		conn:    &Conn{},
+	p := testProducer(&fakePublishChannel{closeErr: errors.New("ch")})
+	if err := p.Close(); err == nil {
+		t.Fatal("the channel close error must surface")
 	}
-	_ = p.Close()
 }
 
 func TestNewProducer_connError(t *testing.T) {

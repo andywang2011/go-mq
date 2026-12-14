@@ -36,6 +36,11 @@ type Config struct {
 	// returns as soon as the frame is written (at-most-once). Default false:
 	// Publish waits for the broker's ack.
 	DisablePublisherConfirms bool
+	// PublishChannels is the number of channels the producer publishes on, which
+	// is how many publishes can wait for the broker's confirm at once (default
+	// 4). A single channel serialises publishes: throughput is then one message
+	// per round trip.
+	PublishChannels int
 	// AllowUnroutable publishes with mandatory=false, so a message with no
 	// bound queue is silently dropped by the broker. Default false: mandatory
 	// is set and an unroutable message makes Publish return ErrUnroutable.
@@ -61,6 +66,13 @@ type Config struct {
 	// say whether a message was redelivered, so there a redelivered message is
 	// never requeued again, whatever the limit.
 	MaxRedelivery int
+	// DeadLetterConfigured tells the consumer that failed messages end up in a
+	// dead-letter queue because of a broker policy rather than QueueArgs.
+	DeadLetterConfigured bool
+	// DiscardPoison accepts that a message that failed MaxRedelivery times is
+	// dropped for good. Without it, consuming is refused when nothing shows a
+	// dead-letter exchange (see ErrPoisonPolicy).
+	DiscardPoison bool
 	// UnlimitedRedelivery requeues failed messages forever and ignores
 	// MaxRedelivery. A message that always fails then blocks the consumer.
 	UnlimitedRedelivery bool
@@ -77,11 +89,12 @@ type Config struct {
 }
 
 const (
-	defaultTimeout       = 10 * time.Second
-	defaultPrefetchCount = 1
-	defaultPort          = 5672
-	defaultTLSPort       = 5671
-	defaultMaxRedelivery = 5
+	defaultTimeout         = 10 * time.Second
+	defaultPrefetchCount   = 1
+	defaultPort            = 5672
+	defaultTLSPort         = 5671
+	defaultMaxRedelivery   = 5
+	defaultPublishChannels = 4
 )
 
 // ConfigDefault returns production-oriented defaults. URL, or Host with User and
@@ -115,6 +128,9 @@ func (c *Config) Validate() error {
 	if c.PrefetchCount < 0 {
 		return fmt.Errorf("%w: prefetch count must not be negative", ErrInvalidConfig)
 	}
+	if c.PublishChannels < 0 {
+		return fmt.Errorf("%w: publish channels must not be negative", ErrInvalidConfig)
+	}
 	if c.MaxRedelivery < 0 {
 		return fmt.Errorf("%w: max redelivery must not be negative", ErrInvalidConfig)
 	}
@@ -142,6 +158,9 @@ func (c *Config) Validate() error {
 	}
 	if c.PrefetchCount < 1 {
 		c.PrefetchCount = defaultPrefetchCount
+	}
+	if c.PublishChannels == 0 {
+		c.PublishChannels = defaultPublishChannels
 	}
 	if c.MaxRedelivery == 0 {
 		c.MaxRedelivery = defaultMaxRedelivery
@@ -265,4 +284,16 @@ func (c Config) ValidateDSN() error {
 		return ErrNoURL
 	}
 	return nil
+}
+
+// checkPoisonPolicy refuses a configuration under which a failing message is
+// dropped without anyone having asked for it.
+func (c Config) checkPoisonPolicy() error {
+	if c.UnlimitedRedelivery || c.DiscardPoison || c.DeadLetterConfigured {
+		return nil
+	}
+	if _, ok := c.QueueArgs["x-dead-letter-exchange"]; ok {
+		return nil
+	}
+	return ErrPoisonPolicy
 }

@@ -45,7 +45,6 @@ type Config struct {
 // ConfigDefault returns connection defaults; Brokers must still be set before use.
 func ConfigDefault() Config { return Config{KafkaVersion: ""} }
 
-// ValidateBrokers ensures brokers is non-empty.
 // String formats the config for logs with SASLPassword and TLSKey masked.
 func (c Config) String() string {
 	mask := func(s string) string {
@@ -65,6 +64,7 @@ func (c Config) GoString() string { return c.String() }
 // LogValue implements slog.LogValuer.
 func (c Config) LogValue() slog.Value { return slog.StringValue(c.String()) }
 
+// ValidateBrokers ensures brokers is non-empty.
 func (c Config) ValidateBrokers() error {
 	if len(c.Brokers) == 0 {
 		return errors.New("kafka: brokers are required")
@@ -89,7 +89,7 @@ func (c *Config) Validate() error {
 			return fmt.Errorf("%w: unsupported SASLMechanism %q", ErrInvalidConfig, c.SASLMechanism)
 		}
 		if !c.TLSEnable {
-			return fmt.Errorf("%w: SASL PLAIN requires TLSEnable (credentials would be sent in clear text)", ErrInvalidConfig)
+			return fmt.Errorf("%w: SASL requires TLSEnable (credentials would be sent in clear text)", ErrInvalidConfig)
 		}
 		if c.SASLUser == "" || c.SASLPassword == "" {
 			return fmt.Errorf("%w: SASLUser and SASLPassword are required when SASLEnable is true", ErrInvalidConfig)

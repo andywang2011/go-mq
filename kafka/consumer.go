@@ -11,6 +11,10 @@ import (
 	"github.com/IBM/sarama"
 )
 
+// trackerBacklogPerWorker bounds how many messages per worker may be dispatched
+// but not yet marked; see offsetTracker.slots.
+const trackerBacklogPerWorker = 64
+
 // ConsumerHandler handles a single Kafka message.
 type ConsumerHandler interface {
 	HandleMessage(ctx context.Context, msg *sarama.ConsumerMessage) error
@@ -166,7 +170,7 @@ func (c *Consumer) ConsumeClaim(sess sarama.ConsumerGroupSession, claim sarama.C
 	}
 	msgCh := make(chan *sarama.ConsumerMessage, concurrency*2)
 	// Offsets are marked in order even with several workers (S-109).
-	tracker := newOffsetTracker(sess)
+	tracker := newOffsetTracker(sess, concurrency*trackerBacklogPerWorker)
 	var wg sync.WaitGroup
 
 	sessCtx := sess.Context()
@@ -212,6 +216,9 @@ func (c *Consumer) ConsumeClaim(sess sarama.ConsumerGroupSession, claim sarama.C
 			goto done
 		case msg, ok := <-claim.Messages():
 			if !ok {
+				goto done
+			}
+			if !tracker.acquire(workerCtx) {
 				goto done
 			}
 			tracker.dispatched(msg)
