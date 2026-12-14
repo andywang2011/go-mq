@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `Config.String`, `GoString` and `LogValue` mask `SASLPassword` and `TLSKey`.
+
+### Added
+
+- SASL `SCRAM-SHA-256` (`SASLMechanismSCRAMSHA256`), which managed Kafka services often offer instead of SHA-512.
+
 ## [0.1.1] - 2026-12-12
 
 ### Changed

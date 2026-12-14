@@ -1,14 +1,30 @@
 package nsq
 
 import (
+	"crypto/tls"
+
 	nsqio "github.com/nsqio/go-nsq"
 )
 
+// applySecurity turns on TLS and nsqd authentication when they are configured.
+// It leaves a caller-supplied NSQConfig alone when neither is set.
+func applySecurity(c *nsqio.Config, tlsConf *tls.Config, authSecret string) {
+	if tlsConf != nil {
+		c.TlsV1 = true
+		c.TlsConfig = tlsConf
+	}
+	if authSecret != "" {
+		c.AuthSecret = authSecret
+	}
+}
+
 func applyProducerConfig(cfg ProducerConfig) *nsqio.Config {
 	if cfg.NSQConfig != nil {
+		applySecurity(cfg.NSQConfig, cfg.TLSConfig, cfg.AuthSecret)
 		return cfg.NSQConfig
 	}
 	c := nsqio.NewConfig()
+	applySecurity(c, cfg.TLSConfig, cfg.AuthSecret)
 	if cfg.DialTimeout > 0 {
 		c.DialTimeout = cfg.DialTimeout
 	} else {
@@ -36,6 +52,7 @@ func applyConsumerConfig(topo *Topology, cfg ConsumerConfig) *nsqio.Config {
 	} else {
 		c = nsqio.NewConfig()
 	}
+	applySecurity(c, cfg.TLSConfig, cfg.AuthSecret)
 	c.MaxAttempts = 0 // enforced by withGiveUp, which never loses the message
 	c.MaxInFlight = topo.Concurrency
 	if cfg.DisableBackoff {

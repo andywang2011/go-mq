@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `ProducerConfig` / `ConsumerConfig` gain `TLSConfig` and `AuthSecret`; before, TLS and nsqd authentication could only be set by hand-building an `NSQConfig`, so the secure path was not the easy one. Both are also applied on top of a supplied `NSQConfig`. Plaintext remains the default when `TLSConfig` is nil.
+- `String`, `GoString` and `LogValue` on both configs mask `AuthSecret`.
+
 ## [0.1.1] - 2026-12-12
 
 ### Changed

@@ -2,7 +2,10 @@ package rabbitmq
 
 import (
 	"fmt"
+	"log/slog"
+	"net"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -213,8 +216,45 @@ func (c Config) DSN() string {
 	if c.TLS {
 		scheme = "amqps"
 	}
-	return fmt.Sprintf("%s://%s:%s@%s:%d/%s", scheme, c.User, c.Password, c.Host, c.Port, path)
+	// The credentials must be escaped: a password such as "p@ss/w:rd" would
+	// otherwise change the host or the vhost of the URL.
+	userinfo := url.UserPassword(c.User, c.Password).String()
+	return fmt.Sprintf("%s://%s@%s/%s", scheme, userinfo, net.JoinHostPort(c.Host, strconv.Itoa(c.Port)), path)
 }
+
+// redactDSN hides the password of an AMQP URL.
+func redactDSN(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return "[unparsable url]"
+	}
+	return u.Redacted()
+}
+
+// String formats the config for logs: Password, URL credentials and the
+// AMQPConfig (which can hold SASL credentials) never appear.
+func (c Config) String() string {
+	urls := make([]string, 0, len(c.URLs))
+	for _, u := range c.URLs {
+		urls = append(urls, redactDSN(u))
+	}
+	url := ""
+	if c.URL != "" {
+		url = redactDSN(c.URL)
+	}
+	pw := ""
+	if c.Password != "" {
+		pw = "***"
+	}
+	return fmt.Sprintf("rabbitmq.Config{URL:%q URLs:%q Host:%q Port:%d User:%q Password:%q TLS:%t AllowInsecure:%t Vhost:%q AMQPConfig:%t}",
+		url, urls, c.Host, c.Port, c.User, pw, c.TLS, c.AllowInsecure, c.Vhost, c.AMQPConfig != nil)
+}
+
+// GoString keeps %#v from leaking credentials.
+func (c Config) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c Config) LogValue() slog.Value { return slog.StringValue(c.String()) }
 
 // ValidateDSN ensures at least one dial URL can be built.
 func (c Config) ValidateDSN() error {

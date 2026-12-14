@@ -1,14 +1,56 @@
 package nsq
 
 import (
+	"crypto/tls"
 	"fmt"
+	"log/slog"
 	"time"
 
 	nsqio "github.com/nsqio/go-nsq"
 )
 
 // ProducerConfig holds nsqd connection settings for a producer.
+// maskSecret renders a secret for logs.
+func maskSecret(s string) string {
+	if s == "" {
+		return ""
+	}
+	return "***"
+}
+
+// String formats the config for logs with AuthSecret masked.
+func (c ProducerConfig) String() string {
+	return fmt.Sprintf("nsq.ProducerConfig{Address:%q Addresses:%q TLS:%t AuthSecret:%q Snappy:%t Deflate:%t NSQConfig:%t}",
+		c.Address, c.Addresses, c.TLSConfig != nil, maskSecret(c.AuthSecret), c.Snappy, c.Deflate, c.NSQConfig != nil)
+}
+
+// GoString keeps %#v from leaking the secret.
+func (c ProducerConfig) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c ProducerConfig) LogValue() slog.Value { return slog.StringValue(c.String()) }
+
+// String formats the config for logs with AuthSecret masked.
+func (c ConsumerConfig) String() string {
+	return fmt.Sprintf("nsq.ConsumerConfig{LookupAddress:%q LookupAddresses:%q TLS:%t AuthSecret:%q NSQConfig:%t}",
+		c.LookupAddress, c.LookupAddresses, c.TLSConfig != nil, maskSecret(c.AuthSecret), c.NSQConfig != nil)
+}
+
+// GoString keeps %#v from leaking the secret.
+func (c ConsumerConfig) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c ConsumerConfig) LogValue() slog.Value { return slog.StringValue(c.String()) }
+
 type ProducerConfig struct {
+	// TLSConfig, when set, makes the connection to nsqd use TLS with this
+	// configuration (nsqd must run with --tls-required or --tls-cert). Nil means
+	// plaintext, which is only acceptable on a trusted network.
+	TLSConfig *tls.Config
+	// AuthSecret is sent to nsqd for its auth server; it travels in clear text
+	// unless TLSConfig is set.
+	AuthSecret string
+
 	// Address is the nsqd host:port; required unless Addresses is set.
 	Address string
 	// Addresses lists several nsqd nodes; publishing uses one and moves to the
@@ -32,6 +74,11 @@ type ProducerConfig struct {
 
 // ConsumerConfig holds nsqlookupd discovery settings.
 type ConsumerConfig struct {
+	// TLSConfig and AuthSecret behave as in ProducerConfig, for the nsqd
+	// connections the consumer opens after lookup.
+	TLSConfig  *tls.Config
+	AuthSecret string
+
 	// LookupAddress single lookupd (used when LookupAddresses is empty).
 	LookupAddress string
 	// LookupAddresses multiple lookupd nodes for HA.

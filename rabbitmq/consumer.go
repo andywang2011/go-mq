@@ -175,7 +175,10 @@ func (c *consumer) ConsumeWithConcurrency(ctx context.Context, queue string, con
 	if concurrency < 1 {
 		concurrency = 1
 	}
-	if err := c.channel.Qos(c.cfg.PrefetchCount, 0, c.cfg.PrefetchGlobal); err != nil {
+	// The broker hands out at most PrefetchCount unacknowledged messages, so a
+	// smaller prefetch would silently cap the concurrency at PrefetchCount.
+	prefetch := max(c.cfg.PrefetchCount, concurrency)
+	if err := c.channel.Qos(prefetch, 0, c.cfg.PrefetchGlobal); err != nil {
 		return fmt.Errorf("rabbitmq qos: %w", err)
 	}
 	deliveries, err := c.channel.Consume(queue, "", false, false, false, false, nil)

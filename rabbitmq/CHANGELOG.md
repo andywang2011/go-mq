@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- `Config.String`, `GoString` and `LogValue` mask the password, the credentials in `URL` / `URLs` and hide `AMQPConfig` (it can hold SASL credentials), so `%v`, `%+v`, `%#v` and `slog` no longer print them.
+
+### Fixed
+
+- `Config.DSN` now escapes the user name and password. A password such as `p@ss/w:rd` used to produce a URL with a different host or vhost, or one that did not parse. IPv6 hosts are bracketed.
+- `ConsumeWithConcurrency(n)` raises the channel prefetch to at least `n`; with the default `PrefetchCount` of 1 the broker never handed out more than one unacknowledged message, so the extra workers sat idle. An explicit larger `PrefetchCount` still wins.
+
 ## [0.1.2] - 2026-12-13
 
 ### Changed

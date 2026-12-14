@@ -5,6 +5,7 @@ import (
 	"crypto/x509"
 	"errors"
 	"fmt"
+	"log/slog"
 
 	"github.com/IBM/sarama"
 )
@@ -45,6 +46,25 @@ type Config struct {
 func ConfigDefault() Config { return Config{KafkaVersion: ""} }
 
 // ValidateBrokers ensures brokers is non-empty.
+// String formats the config for logs with SASLPassword and TLSKey masked.
+func (c Config) String() string {
+	mask := func(s string) string {
+		if s == "" {
+			return ""
+		}
+		return "***"
+	}
+	return fmt.Sprintf("kafka.Config{Brokers:%q KafkaVersion:%q SASLEnable:%t SASLUser:%q SASLMechanism:%q SASLPassword:%q TLSEnable:%t TLSInsecureSkipVerify:%t TLSCert:%t TLSKey:%q TLSCA:%t}",
+		c.Brokers, c.KafkaVersion, c.SASLEnable, c.SASLUser, c.SASLMechanism, mask(c.SASLPassword),
+		c.TLSEnable, c.TLSInsecureSkipVerify, c.TLSCert != "", mask(c.TLSKey), c.TLSCA != "")
+}
+
+// GoString keeps %#v from leaking credentials.
+func (c Config) GoString() string { return c.String() }
+
+// LogValue implements slog.LogValuer.
+func (c Config) LogValue() slog.Value { return slog.StringValue(c.String()) }
+
 func (c Config) ValidateBrokers() error {
 	if len(c.Brokers) == 0 {
 		return errors.New("kafka: brokers are required")
@@ -64,7 +84,7 @@ func (c *Config) Validate() error {
 	}
 	if c.SASLEnable {
 		switch c.SASLMechanism {
-		case "", SASLMechanismPlain, SASLMechanismSCRAMSHA512:
+		case "", SASLMechanismPlain, SASLMechanismSCRAMSHA256, SASLMechanismSCRAMSHA512:
 		default:
 			return fmt.Errorf("%w: unsupported SASLMechanism %q", ErrInvalidConfig, c.SASLMechanism)
 		}
