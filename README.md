@@ -33,9 +33,9 @@ go test -run Example ./...
 
 ### Scope: an optional facade
 
-`go-mq` is an **optional** facade, not the required way to talk to a broker. The demo apps
-(`demo-script`, `demo-app-api`, `demo-admin-api`, ...) use the native `go-kafka`, `go-nsq` and
-`go-rabbitmq` APIs and do not import `go-mq`. Use the native API when you need broker features;
+`go-mq` is an **optional** facade, not the required way to talk to a broker. Applications can
+use the native driver APIs (`go-mq/kafka`, `go-mq/nsq`, `go-mq/rabbitmq`) without importing the
+`go-mq` facade. Use the native API when you need broker features;
 use `go-mq` only when you want a small, broker-neutral producer/consumer interface.
 
 `mq.Message` is deliberately small (Topic, Key, Body, Headers, SchemaVersion), so adapters cannot

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `github.com/rabbitmq/amqp091-go` v1.16.0 → v1.17.0.
+
 ## [0.2.0] - 2026-12-14
 
 ### Changed (behaviour)

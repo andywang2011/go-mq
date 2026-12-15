@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README: the "optional facade" note no longer names specific downstream applications.
+
 ## [0.4.0] - 2026-12-14
 
 ### Added
