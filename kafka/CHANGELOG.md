@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-15
+
 ### Changed
 
 - `github.com/IBM/sarama` v1.61.1 → v1.62.0; `github.com/xdg-go/scram` v1.4.0 → v1.4.1; indirect `klauspost/compress` v1.21.0, `golang.org/x/*` latest.
