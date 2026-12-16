@@ -6,7 +6,7 @@ globs:
 
 # go-mq
 
-Source of truth: [CLAUDE.md](../../CLAUDE.md). General standard: `docs/GO_LIBS.md`.
+Source of truth: [CLAUDE.md](../../CLAUDE.md). Contributor rules: [CONTRIBUTING.md](../../CONTRIBUTING.md).
 
 - One repository, four modules: the root holds the interfaces, plus kafka, nsq and rabbitmq. The root must not import a driver, and the drivers do not depend on each other.
 - Constraints: the caller injects Config. No viper, no environment reads, no Fatal, no singletons. TLS first. A context runs through every I/O method. Never Start automatically from `init` or `New`.
