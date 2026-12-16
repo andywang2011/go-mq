@@ -41,9 +41,10 @@ go doc ./kafka
 ## Rules for changing this library
 
 - A breaking change to the public API goes in that module's CHANGELOG plus a major version; a behaviour change also means asking the maintainer to tag. Do not touch the application side's `go.mod` and do not add a `replace`.
-- Each README has exactly four sections (Install / Quick start / Examples / License); the Quick start stays word for word identical to `example_test.go`.
+- Each README has exactly four sections (Install / Quick start / Examples / License). The Quick start shows how an application actually calls the library and must contain no test scaffolding (no `httptest`, no fake server, no recorder); `example_test.go` carries the compiled proof, and the two no longer have to match word for word. This applies to the root README and to each driver module's README.
 - Tests: construction success and failure, the happy path, retry, DLQ, and an idempotent Close. Integration tests may use testcontainers, but must never depend on a monorepo business application.
 - Never commit `cover.out`, `.env` or credentials. Every exported identifier carries English godoc.
+- `examples/` is a separate module with a `replace` onto this checkout, and CI builds and vets it. A change to the API used by `examples/inmemory` must update that program in the same commit, or CI fails. Verify with `cd examples && go vet ./... && go run ./inmemory`.
 
 ## Document index
 
