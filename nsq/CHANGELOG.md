@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-16
+
+### Documentation
+
+- English godoc on the exported identifiers this module adds, and the README
+  points at files this repository actually ships rather than at the development
+  monorepo.
+
 ## [0.2.0] - 2026-12-14
 
 ### Changed (behaviour)
