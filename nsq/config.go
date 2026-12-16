@@ -42,6 +42,9 @@ func (c ConsumerConfig) GoString() string { return c.String() }
 // LogValue implements slog.LogValuer.
 func (c ConsumerConfig) LogValue() slog.Value { return slog.StringValue(c.String()) }
 
+// ProducerConfig configures a Producer: which nsqd nodes to publish to, and the
+// TLS and auth settings used to reach them. Validate requires an address and
+// refuses an AuthSecret that would travel in clear text.
 type ProducerConfig struct {
 	// TLSConfig, when set, makes the connection to nsqd use TLS with this
 	// configuration (nsqd must run with --tls-required or --tls-cert). Nil means

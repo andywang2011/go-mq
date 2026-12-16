@@ -41,4 +41,4 @@ cd go-kafka/examples/consumer && go run .
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](../LICENSE).

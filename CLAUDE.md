@@ -1,7 +1,7 @@
 # go-mq AI 开发上下文
 
 > 单一事实源（中文）。`AGENTS.md` 是指向本文件的符号链接。
-> monorepo 规则见 [../AGENTS.md](../AGENTS.md)；建库/发布规范见 [../docs/GO_LIBS.md](../docs/GO_LIBS.md)；职责索引见 [../GO_MODULES.md](../GO_MODULES.md)。
+> 下列文件在上游 monorepo 里，不随本仓库发布：仓库总规则（monorepo 根 `AGENTS.md`）、建库/发布规范（`docs/GO_LIBS.md`）、职责索引（`GO_MODULES.md`）。
 
 ## 定位
 

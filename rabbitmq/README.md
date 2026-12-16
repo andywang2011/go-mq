@@ -54,4 +54,4 @@ Runnable, compile-checked examples live in `example_test.go` and render on pkg.g
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](../LICENSE).
