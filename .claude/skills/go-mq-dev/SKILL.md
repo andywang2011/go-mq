@@ -7,22 +7,23 @@ description: >-
   or a defect is found while using it. Not for writing demo-script consumers.
 ---
 
-# go-mq 库开发
+# Working on the go-mq repository
 
-事实以 [CLAUDE.md](../../../CLAUDE.md) 为单一事实源；通用规范见 `docs/GO_LIBS.md`。
+[CLAUDE.md](../../../CLAUDE.md) is the single source of truth; the general
+standard is `docs/GO_LIBS.md`.
 
 ## Hard rules
 
-- 根 module 不得 import 驱动；驱动之间互不依赖。
-- `New*` 返回接口；禁在 init/New 自动 Start；生命周期归调用方进程。
-- 无 viper / 不读 env / 无 Fatal / 无单例；Config 由调用方注入；TLS 优先。
-- 重试/DLQ/重新投递语义是行为契约，改动 = 破坏性 → CHANGELOG + major。
-- 提醒人打 tag（根先、驱动后）；不碰应用侧 go.mod。
+- The root module must not import a driver, and the drivers do not depend on each other.
+- `New*` returns an interface. Never Start automatically from `init` or `New`: the lifecycle belongs to the caller's process.
+- No viper, no environment reads, no Fatal, no singletons. The caller injects Config. TLS first.
+- Retry, DLQ and redelivery semantics are a behaviour contract; a change is breaking → CHANGELOG plus a major version.
+- Ask the maintainer to tag, root first and drivers after; do not touch the application side's `go.mod`.
 
-## 流程
+## Procedure
 
-1. 读对应 module 的 doc.go + `go doc ./<driver>`。
-2. 实现 + 测试（mock_test.go 模式）。
-3. 同步 doc.go / example_test.go / CHANGELOG.md。
-4. 四个 module 各自 `go build ./... && go test -race ./...`。
-5. 列出 demo-* 需要跟进的点。
+1. Read the relevant module's `doc.go` and `go doc ./<driver>`.
+2. Implement, with tests following the `mock_test.go` pattern.
+3. Keep `doc.go`, `example_test.go` and `CHANGELOG.md` in step.
+4. Run `go build ./... && go test -race ./...` in each of the four modules.
+5. List what the demo-* side needs to follow up on.

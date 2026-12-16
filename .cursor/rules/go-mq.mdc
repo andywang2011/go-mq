@@ -1,13 +1,13 @@
 ---
-description: go-mq 仓库修改约定（mq 接口 + kafka/nsq/rabbitmq 嵌套驱动 module）
+description: Conventions for changing the go-mq repository (the mq interfaces plus the nested kafka, nsq and rabbitmq driver modules)
 globs:
   - "**/*"
 ---
 
 # go-mq
 
-事实源 [CLAUDE.md](../../CLAUDE.md)；通用规范 `docs/GO_LIBS.md`。
+Source of truth: [CLAUDE.md](../../CLAUDE.md). General standard: `docs/GO_LIBS.md`.
 
-- 一个仓库四个 module：根（接口）+ kafka / nsq / rabbitmq；根不 import 驱动，驱动互不依赖。
-- 约束：Config 注入、无 viper/env/Fatal/单例、TLS 优先、ctx 贯穿；禁在 init/New 自动 Start。
-- 重试/DLQ/重新投递语义 = 行为契约，改动走 CHANGELOG + major + 提醒打 tag。
+- One repository, four modules: the root holds the interfaces, plus kafka, nsq and rabbitmq. The root must not import a driver, and the drivers do not depend on each other.
+- Constraints: the caller injects Config. No viper, no environment reads, no Fatal, no singletons. TLS first. A context runs through every I/O method. Never Start automatically from `init` or `New`.
+- Retry, DLQ and redelivery semantics are a behaviour contract: CHANGELOG plus a major version, then ask the maintainer to tag.
