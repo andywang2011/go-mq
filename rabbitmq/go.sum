@@ -1,5 +1,5 @@
-github.com/andywang2011/go-mq v0.4.0 h1:zedHsu7zKCJBgbbhBh/iQiVleE5g+vt6aWaZXtVvrcA=
-github.com/andywang2011/go-mq v0.4.0/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
+github.com/andywang2011/go-mq v0.4.1 h1:Fs0nxkpjTBGkSZ0oEbaBq+5dUuxPBcj/N2l/vwzAAsk=
+github.com/andywang2011/go-mq v0.4.1/go.mod h1:7w/HfNjwo5gJEcXCehHvhYlm+qEXweWmfUBa3pSu6cM=
 github.com/rabbitmq/amqp091-go v1.17.0 h1:6KmTqrnJq93cGIE3Q3UnXgsqw6NtLu8MNfFoIbfBAIQ=
 github.com/rabbitmq/amqp091-go v1.17.0/go.mod h1:Hy4jKW5kQART1u+JkDTF9YYOQUHXqMuhrgxOEeS7G4o=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
